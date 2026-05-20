@@ -463,20 +463,25 @@ table.chain tr.sel td{background:rgba(201,168,76,.14);}
     <div class="accent-line"></div>
     <div class="two-col wide-right">
       <div class="text-col">
-        <p class="sm"><span style="color:var(--purple);font-weight:600;">Gamma</span> is the rate of change <span class="highlight">of delta itself</span>. It's highest when an option is at-the-money &mdash; that's where delta swings fastest.</p>
-        <ul class="bullet-list">
-          <li class="sm">High gamma = your delta (and risk) changes <span class="highlight">quickly</span>.</li>
-          <li class="sm">It's the buyer's friend on a fast move, and the seller's nightmare.</li>
-          <li class="sm">Gamma <span class="rd">explodes</span> for at-the-money options near expiry.</li>
+        <p class="sm"><span style="color:var(--purple);font-weight:600;">Gamma</span> measures how fast your <span class="highlight">delta changes</span> as the stock moves. If delta is your speed, gamma is your acceleration &mdash; how quickly that speed is about to change.</p>
+        <div class="phase-label" style="margin:10px 0 6px;">Reading the curve</div>
+        <ul class="bullet-list" style="margin:0;">
+          <li class="sm"><span class="highlight">The flat tails</span> (deep in- or out-of-the-money): delta is already pinned near 1.0 or 0.0, so it barely moves &mdash; gamma is almost zero.</li>
+          <li class="sm"><span class="highlight">The peak at the strike</span> (at-the-money): one dollar can decide whether the option finishes a winner, so delta swings hardest here &mdash; gamma is largest.</li>
         </ul>
+        <div class="takeaway" style="margin-top:14px;padding:14px 18px;">
+          <div class="takeaway-label">Worked example</div>
+          <p style="font-style:normal;font-size:13.5px;">Say your $100 call has <span class="gold">delta 0.50</span> and <span style="color:var(--purple);font-weight:600;">gamma 0.05</span>. The stock rises $1 to $101 &rarr; delta climbs to about <span class="gold">0.55</span>. Another dollar to $102 &rarr; roughly <span class="gold">0.60</span>. Each dollar up makes the call gain <em>faster</em> than the last &mdash; that's gamma compounding your delta.</p>
+        </div>
         <div class="controls no-advance" style="margin-top:12px;">
           <div class="ctrl"><label>Days to expiry</label><input type="range" id="gmDays" min="3" max="180" step="1" value="45"><output id="gmDaysV">45d</output></div>
         </div>
-        <div class="hint">Move toward expiry &mdash; the peak spikes at the strike</div>
+        <div class="hint">Slide toward expiry &mdash; watch the peak spike at the strike</div>
       </div>
       <div>
         <div class="panel-dark"><div class="chart-label">Gamma vs. stock price (strike = $100)</div><canvas id="cvGamma" class="plot"></canvas></div>
         <div class="legend"><span><i style="background:var(--purple)"></i>Gamma</span><span><i class="dot" style="background:var(--gold)"></i>Peak at strike</span></div>
+        <p class="sm" style="color:#999;text-align:center;margin-top:8px;font-size:12.5px;">Flat at the edges, sharp in the middle &mdash; and with fewer days left, that peak grows into a spike. It's why at-the-money options whip around right before expiration.</p>
       </div>
     </div>
   </div>
@@ -489,12 +494,16 @@ table.chain tr.sel td{background:rgba(201,168,76,.14);}
     <div class="accent-line"></div>
     <div class="two-col wide-right">
       <div class="text-col">
-        <p class="sm"><span style="color:var(--red);font-weight:600;">Theta</span> is how much value the option <span class="highlight">loses each day</span> from time passing alone. It's almost always negative for buyers &mdash; a rent you pay just to hold.</p>
-        <ul class="bullet-list">
-          <li class="sm">Largest (most negative) for <span class="gold">at-the-money</span> options.</li>
-          <li class="sm">It's the mirror image of gamma &mdash; the price of all that potential.</li>
-          <li class="sm">Sellers <span class="grn">collect</span> theta; it's their daily paycheck.</li>
+        <p class="sm"><span style="color:var(--red);font-weight:600;">Theta</span> is how much value the option <span class="highlight">loses each day</span> from time passing alone. For buyers it's almost always negative &mdash; rent you pay just to keep the position open.</p>
+        <div class="phase-label" style="margin:10px 0 6px;">Reading the curve</div>
+        <ul class="bullet-list" style="margin:0;">
+          <li class="sm"><span class="highlight">The deepest point is at the strike</span> &mdash; at-the-money options hold the most time value, so they bleed it fastest.</li>
+          <li class="sm"><span class="highlight">The tails flatten toward zero</span> &mdash; deep in- or out-of-the-money, there's little time value left to lose. It's the mirror image of gamma.</li>
         </ul>
+        <div class="takeaway" style="margin-top:14px;padding:14px 18px;">
+          <div class="takeaway-label">Worked example</div>
+          <p style="font-style:normal;font-size:13.5px;">Your $100 call is worth <span class="gold">$3.00</span> with theta <span style="color:var(--red);font-weight:600;">&minus;$0.05</span>. If the stock doesn't budge, tomorrow it's ~<span class="gold">$2.95</span>, the next day ~$2.90. Quoted per share, that's <span class="rd">&minus;$5 a day</span> on one contract (&times;100) &mdash; hold a quiet week and you've paid ~$25 for time alone.</p>
+        </div>
         <div class="controls no-advance" style="margin-top:12px;">
           <div class="ctrl"><label>Days to expiry</label><input type="range" id="thDays" min="3" max="180" step="1" value="45"><output id="thDaysV">45d</output></div>
         </div>
@@ -503,6 +512,7 @@ table.chain tr.sel td{background:rgba(201,168,76,.14);}
       <div>
         <div class="panel-dark"><div class="chart-label">Theta (daily decay) vs. stock price (strike = $100)</div><canvas id="cvTheta" class="plot"></canvas></div>
         <div class="legend"><span><i style="background:var(--red)"></i>Call theta / day</span><span><i class="dot" style="background:var(--gold)"></i>Worst at strike</span></div>
+        <p class="sm" style="color:#999;text-align:center;margin-top:8px;font-size:12.5px;">Sellers sit on the other side &mdash; they <span class="grn">collect</span> this decay every day. It's why selling premium is a popular income play, and why time is the buyer's enemy.</p>
       </div>
     </div>
   </div>
