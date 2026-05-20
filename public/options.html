@@ -645,19 +645,24 @@ table.chain tr.sel td{background:rgba(201,168,76,.14);}
     <div class="accent-line"></div>
     <div class="two-col wide-right">
       <div class="text-col">
-        <p class="sm">Own <span class="highlight">100 shares at $100</span>, then <span class="grn">sell</span> a $105 call for <span class="gold">$2.00</span>. You pocket the premium and cap your upside at the strike.</p>
-        <div class="cmp" style="margin:12px 0;">
-          <span class="tag neut">Neutral / mildly bullish</span>
-          <div class="row" style="margin-top:8px;"><span>Max profit</span><span class="grn">+$700 (at/above $105)</span></div>
-          <div class="row"><span>Breakeven</span><span>$98.00</span></div>
-          <div class="row"><span>Downside</span><span>Cushioned by $200, still owns shares</span></div>
+        <p class="sm">Own <span class="highlight">100 shares at $100</span> ($10,000), then <span class="grn">sell</span> a $105 call for <span class="gold">$2.00</span> ($200). Two things can pay you: the stock can still climb <span class="highlight">up to $105</span>, <em>and</em> you keep the $200 premium no matter what.</p>
+        <div class="cmp no-advance" style="margin:12px 0;">
+          <div style="font-family:'Questrial',sans-serif;font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:6px;">P/L breakdown at your price</div>
+          <div class="row"><span>Stock (100 sh)</span><span id="cvStock">&mdash;</span></div>
+          <div class="row"><span>Premium kept</span><span style="color:var(--green)">+$200</span></div>
+          <div class="row"><span>Short $105 call</span><span id="cvShort">&mdash;</span></div>
+          <div class="row" style="border-bottom:none;border-top:1px solid var(--line);margin-top:4px;padding-top:8px;"><span style="color:#fff;font-weight:600;">Net P/L</span><span id="cvNet" style="font-size:16px;font-weight:700;">&mdash;</span></div>
         </div>
-        <div class="stat no-advance"><div class="lab">P/L at your selected price</div><div class="val" id="coveredPL">&mdash;</div></div>
-        <div class="controls no-advance" style="margin-top:12px;"><div class="ctrl"><label>Price at expiry</label><input type="range" id="coveredSpot" min="85" max="120" step="0.5" value="103"><output id="coveredSpotV">$103</output></div></div>
+        <div class="controls no-advance" style="margin-top:8px;"><div class="ctrl"><label>Price at expiry</label><input type="range" id="coveredSpot" min="85" max="120" step="0.5" value="110"><output id="coveredSpotV">$110</output></div></div>
+        <div class="hint">Drag past $105 &mdash; the stock keeps gaining but your net stays flat</div>
       </div>
       <div>
         <div class="panel-dark"><div class="chart-label">Stock + short call &mdash; P/L at expiration</div><canvas id="cvCovered" class="plot"></canvas></div>
-        <p class="sm" style="color:#999;text-align:center;margin-top:8px;">You traded away the upside above $105 for $200 of income today. The classic <span class="gold">income</span> strategy from Phase 1.</p>
+        <div class="panel-dark no-advance" style="margin-top:10px;padding:12px 15px;">
+          <div style="font-family:'Questrial',sans-serif;font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:6px;">Reading the risk</div>
+          <div style="font-size:12.5px;line-height:1.5;color:#ddd;"><b class="grn">Max profit +$700</b> = $500 (stock rising to the $105 strike) + $200 premium. <span style="color:#aaa;">Sell an at-the-money $100 call instead and max profit would be just the $200 premium &mdash; no room left for the stock to rise.</span></div>
+          <div style="font-size:12.5px;line-height:1.5;color:#ddd;margin-top:7px;"><b class="rd">Max loss</b>: you still own the shares, so a slide toward $0 costs up to <b class="rd">&minus;$9,800</b> ($10,000 of stock &minus; $200 premium). Breakeven $98 &mdash; the premium is a thin cushion, not crash protection.</div>
+        </div>
       </div>
     </div>
   </div>
@@ -670,19 +675,23 @@ table.chain tr.sel td{background:rgba(201,168,76,.14);}
     <div class="accent-line"></div>
     <div class="two-col wide-right">
       <div class="text-col">
-        <p class="sm"><span class="grn">Buy</span> the $100 call ($5) and <span class="rd">sell</span> the $110 call ($2). Net cost <span class="gold">$3.00</span>. The sold call pays for part of the one you bought &mdash; in exchange you cap the upside.</p>
-        <div class="cmp" style="margin:12px 0;">
-          <span class="tag bull">Defined-risk bullish</span>
-          <div class="row" style="margin-top:8px;"><span>Max loss</span><span class="rd">&minus;$300 (net debit)</span></div>
-          <div class="row"><span>Max profit</span><span class="grn">+$700 (at/above $110)</span></div>
-          <div class="row"><span>Breakeven</span><span>$103.00</span></div>
+        <p class="sm"><span class="grn">Buy</span> the $100 call for <span class="gold">$5</span> and <span class="rd">sell</span> the $110 call for <span class="gold">$2</span>. The $2 you collect cuts your cost from $5 to a <span class="gold">$3 net debit</span> ($300) &mdash; in exchange, you agree to cap your gains at $110.</p>
+        <div class="cmp no-advance" style="margin:12px 0;">
+          <div style="font-family:'Questrial',sans-serif;font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:6px;">P/L breakdown at your price</div>
+          <div class="row"><span>Long $100 call</span><span id="spLong">&mdash;</span></div>
+          <div class="row"><span>Short $110 call</span><span id="spShort">&mdash;</span></div>
+          <div class="row" style="border-bottom:none;border-top:1px solid var(--line);margin-top:4px;padding-top:8px;"><span style="color:#fff;font-weight:600;">Net P/L</span><span id="spNet" style="font-size:16px;font-weight:700;">&mdash;</span></div>
         </div>
-        <div class="stat no-advance"><div class="lab">P/L at your selected price</div><div class="val" id="spreadPL">&mdash;</div></div>
-        <div class="controls no-advance" style="margin-top:12px;"><div class="ctrl"><label>Price at expiry</label><input type="range" id="spreadSpot" min="90" max="120" step="0.5" value="108"><output id="spreadSpotV">$108</output></div></div>
+        <div class="controls no-advance" style="margin-top:8px;"><div class="ctrl"><label>Price at expiry</label><input type="range" id="spreadSpot" min="90" max="120" step="0.5" value="115"><output id="spreadSpotV">$115</output></div></div>
+        <div class="hint">Drag past $110 &mdash; gains stop; the short call cancels each extra dollar</div>
       </div>
       <div>
         <div class="panel-dark"><div class="chart-label">Long $100 call + short $110 call &mdash; P/L at expiration</div><canvas id="cvSpread" class="plot"></canvas></div>
-        <p class="sm" style="color:#999;text-align:center;margin-top:8px;">Both risk and reward are boxed in. Cheaper entry, defined outcomes &mdash; and far less exposed to theta and IV crush.</p>
+        <div class="panel-dark no-advance" style="margin-top:10px;padding:12px 15px;">
+          <div style="font-family:'Questrial',sans-serif;font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:6px;">Reading the risk</div>
+          <div style="font-size:12.5px;line-height:1.5;color:#ddd;"><b class="grn">Max profit +$700</b> = the $10 gap between strikes &minus; $3 paid, &times;100. Reached at/above $110, where both calls are ITM and the $10 spread is locked in. <span style="color:#aaa;">At $115: your $100 call is worth $15, the $110 you sold costs $5 &mdash; $10 net &minus; $3 = $7.</span></div>
+          <div style="font-size:12.5px;line-height:1.5;color:#ddd;margin-top:7px;"><b class="rd">Max loss &minus;$300</b> = just the net debit. At/below $100 both calls expire worthless and you lose only what you paid &mdash; defined risk. Breakeven <b>$103</b> (lower strike + $3).</div>
+        </div>
       </div>
     </div>
   </div>
@@ -1225,14 +1234,28 @@ function initPoPut(sec){
 }
 function initCovered(sec){
   function fn(p){return (p-100+2-Math.max(p-105,0))*100;}
-  function draw(){var c=+$('coveredSpot').value;$('coveredSpotV').textContent='$'+c.toFixed(1);
-    var y=payoffPlot('cvCovered',fn,85,120,c,{breakevens:[98],strikes:[105]});plLabel($('coveredPL'),y);}
+  function sgn(v){return (v>=0?'+$':'-$')+Math.abs(v).toFixed(0);}
+  function draw(){
+    var c=+$('coveredSpot').value;$('coveredSpotV').textContent='$'+c.toFixed(1);
+    var stock=(c-100)*100, short=-Math.max(c-105,0)*100, net=stock+200+short;
+    var es=$('cvStock');es.textContent=sgn(stock);es.style.color=stock>=0?C.green:C.red;
+    var esh=$('cvShort');esh.textContent=short?sgn(short):'$0';esh.style.color=short<0?C.red:'#aaa';
+    var en=$('cvNet');en.textContent=sgn(net);en.style.color=net>=0?C.green:C.red;
+    payoffPlot('cvCovered',fn,85,120,c,{breakevens:[98],strikes:[105]});
+  }
   $('coveredSpot').addEventListener('input',draw);sec._redraw=draw;draw();
 }
 function initSpread(sec){
   function fn(p){return (Math.max(p-100,0)-Math.max(p-110,0)-3)*100;}
-  function draw(){var c=+$('spreadSpot').value;$('spreadSpotV').textContent='$'+c.toFixed(1);
-    var y=payoffPlot('cvSpread',fn,90,120,c,{breakevens:[103],strikes:[100,110]});plLabel($('spreadPL'),y);}
+  function sgn(v){return (v>=0?'+$':'-$')+Math.abs(v).toFixed(0);}
+  function draw(){
+    var c=+$('spreadSpot').value;$('spreadSpotV').textContent='$'+c.toFixed(1);
+    var lng=(Math.max(c-100,0)-5)*100, sht=(2-Math.max(c-110,0))*100, net=lng+sht;
+    var el=$('spLong');el.textContent=sgn(lng);el.style.color=lng>=0?C.green:C.red;
+    var es=$('spShort');es.textContent=sgn(sht);es.style.color=sht>=0?C.green:C.red;
+    var en=$('spNet');en.textContent=sgn(net);en.style.color=net>=0?C.green:C.red;
+    payoffPlot('cvSpread',fn,90,120,c,{breakevens:[103],strikes:[100,110]});
+  }
   $('spreadSpot').addEventListener('input',draw);sec._redraw=draw;draw();
 }
 
