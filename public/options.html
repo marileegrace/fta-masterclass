@@ -375,6 +375,38 @@ table.chain tr.sel td{box-shadow:inset 0 0 0 9999px rgba(201,168,76,.18);}
   </div>
 </div>
 
+<div class="section" data-phase="Phase 2 &middot; Pricing &amp; Value" data-init="initIVRank">
+  <div class="section-inner">
+    <div class="phase-label">Phase 2 &middot; Pricing &amp; Value</div>
+    <h2 class="sm">Is That IV Cheap or Expensive?</h2>
+    <div class="accent-line"></div>
+    <div class="two-col wide-right">
+      <div class="text-col">
+        <p class="sm">The chain shows each contract's <span class="highlight">raw IV %</span> &mdash; but a number alone has no context. Is 35% high? For a sleepy utility, yes; for a biotech, no. <span class="gold">IV Rank</span> fixes that by comparing today's IV to this stock's own past year.</p>
+        <p class="sm" style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:18px;color:#fff;margin:8px 0;">IV Rank = (today &minus; 52-wk low) &divide; (52-wk high &minus; 52-wk low) &times; 100</p>
+        <ul class="bullet-list" style="margin:8px 0;">
+          <li class="sm"><span class="grn">Low rank</span> (options cheap) &rarr; lean toward <span class="highlight">buying</span> premium &mdash; long calls/puts, debit spreads.</li>
+          <li class="sm"><span class="rd">High rank</span> (options expensive) &rarr; lean toward <span class="highlight">selling</span> premium &mdash; covered calls, credit spreads.</li>
+        </ul>
+        <p class="sm" style="color:#999;">A cousin metric, <span class="highlight">IV Percentile</span>, asks what % of the last year's days had IV <em>below</em> today's &mdash; it's less skewed by a single spike.</p>
+      </div>
+      <div class="no-advance">
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--faint);font-family:'Questrial',sans-serif;letter-spacing:1px;"><span>52-wk low 18%</span><span>52-wk high 72%</span></div>
+        <div style="position:relative;height:14px;border-radius:8px;margin:6px 0 4px;background:linear-gradient(90deg,#26a69a,#c9a84c,#ef5350);"><div id="ivrMarker" style="position:absolute;top:-5px;left:30%;width:4px;height:24px;background:#fff;border-radius:2px;transform:translateX(-50%);box-shadow:0 0 5px rgba(0,0,0,.6);"></div></div>
+        <div id="ivrCurLabel" style="text-align:center;font-size:12px;color:#fff;margin-bottom:10px;">Current IV 35%</div>
+        <div class="controls"><div class="ctrl"><label>Current IV</label><input type="range" id="ivrCur" min="18" max="72" step="1" value="35"><output id="ivrCurV">35%</output></div></div>
+        <div class="panel-dark" style="margin-top:14px;padding:16px;text-align:center;">
+          <div style="font-family:'Questrial',sans-serif;font-size:10.5px;letter-spacing:2px;text-transform:uppercase;color:var(--faint);">IV Rank</div>
+          <div id="ivrRank" style="font-size:38px;font-weight:700;line-height:1.1;">&mdash;</div>
+          <div id="ivrFormula" style="font-size:12px;color:var(--faint);"></div>
+          <div id="ivrVerdict" style="font-size:13.5px;color:#ddd;margin-top:9px;line-height:1.5;"></div>
+        </div>
+        <div class="hint">Drag current IV &mdash; watch where it sits in the year's range</div>
+      </div>
+    </div>
+  </div>
+</div>
+
 <div class="section" data-phase="Phase 2 &middot; Pricing &amp; Value" data-init="initPlayground">
   <div class="section-inner">
     <div class="phase-label">Phase 2 &middot; Pricing &amp; Value</div>
@@ -1084,6 +1116,26 @@ function initIV(sec){
     });
   }
   $('ivSlider').addEventListener('input',draw);sec._redraw=draw;draw();
+}
+
+/* ============================ IV RANK ============================ */
+function initIVRank(sec){
+  var lo=18,hi=72;
+  function draw(){
+    var cur=+$('ivrCur').value;$('ivrCurV').textContent=cur+'%';
+    var pct=(cur-lo)/(hi-lo)*100;var rank=Math.round(pct);
+    $('ivrMarker').style.left=Math.max(0,Math.min(100,pct))+'%';
+    $('ivrCurLabel').textContent='Current IV '+cur+'%';
+    var rk=$('ivrRank');rk.textContent=rank;
+    var col,verd;
+    if(rank<30){col=C.green;verd='Historically <b class="grn">cheap</b> options &mdash; premium <b>buyers</b> favored (long calls/puts, debit spreads).';}
+    else if(rank<=70){col=C.gold;verd='Around its <b class="gold">average</b> &mdash; no strong volatility edge either way.';}
+    else{col=C.red;verd='Historically <b class="rd">expensive</b> options &mdash; premium <b>sellers</b> favored (covered calls, credit spreads).';}
+    rk.style.color=col;
+    $('ivrFormula').innerHTML='= ('+cur+' &minus; '+lo+') &divide; ('+hi+' &minus; '+lo+') &times; 100';
+    $('ivrVerdict').innerHTML=verd;
+  }
+  $('ivrCur').addEventListener('input',draw);sec._redraw=draw;draw();
 }
 
 /* ============================ PRICING PLAYGROUND ============================ */
