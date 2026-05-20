@@ -525,19 +525,25 @@ table.chain tr.sel td{background:rgba(201,168,76,.14);}
     <div class="accent-line"></div>
     <div class="two-col wide-right">
       <div class="text-col">
-        <p class="sm"><span style="color:var(--teal);font-weight:600;">Vega</span> measures how much the premium changes for a <span class="highlight">1-point move in IV</span>. Buy an option and you're long volatility &mdash; you profit if fear rises, even if the stock sits still.</p>
-        <ul class="bullet-list">
-          <li class="sm">Highest for <span class="gold">at-the-money</span>, longer-dated options.</li>
-          <li class="sm">This is why options swell <span class="rd">before earnings</span> and collapse after ("IV crush").</li>
+        <p class="sm"><span style="color:var(--teal);font-weight:600;">Vega</span> measures how much the premium changes for a <span class="highlight">1-point move in implied volatility</span>. Buy an option and you're long volatility &mdash; you can profit if fear rises, even if the stock sits perfectly still.</p>
+        <div class="phase-label" style="margin:10px 0 6px;">Reading the curve</div>
+        <ul class="bullet-list" style="margin:0;">
+          <li class="sm"><span class="highlight">The peak is at the strike</span> &mdash; at-the-money, the outcome is least certain, so changing the volatility assumption moves the price the most.</li>
+          <li class="sm"><span class="highlight">The tails flatten</span> deep in- or out-of-the-money, where the outcome is nearly settled. Unlike gamma, vega <em>grows with more time</em> &mdash; drag the slider and the whole bell lifts.</li>
         </ul>
+        <div class="takeaway" style="margin-top:14px;padding:14px 18px;">
+          <div class="takeaway-label">Worked example</div>
+          <p style="font-style:normal;font-size:13.5px;">Say your $100 call is worth <span class="gold">$3.00</span> with <span style="color:var(--teal);font-weight:600;">vega 0.15</span>. IV jumps from 30% to 35% (a 5-point rise) &rarr; the call gains about 5 &times; $0.15 = <span class="gold">$0.75</span>, lifting it to ~$3.75 &mdash; with no move in the stock. After earnings, IV often collapses just as fast (<span class="rd">"IV crush"</span>) and that gain evaporates.</p>
+        </div>
         <div class="controls no-advance" style="margin-top:12px;">
           <div class="ctrl"><label>Days to expiry</label><input type="range" id="vgDays" min="3" max="270" step="1" value="60"><output id="vgDaysV">60d</output></div>
         </div>
-        <div class="hint">Add time &mdash; vega grows; more time, more vol matters</div>
+        <div class="hint">Add time &mdash; the whole curve rises; more time, more vol matters</div>
       </div>
       <div>
         <div class="panel-dark"><div class="chart-label">Vega vs. stock price (strike = $100)</div><canvas id="cvVega" class="plot"></canvas></div>
         <div class="legend"><span><i style="background:var(--teal)"></i>Vega (per 1% IV)</span><span><i class="dot" style="background:var(--gold)"></i>Peak at strike</span></div>
+        <p class="sm" style="color:#999;text-align:center;margin-top:8px;font-size:12.5px;">This is why options swell <span class="rd">before earnings</span> &mdash; demand drives IV up &mdash; then deflate the moment results drop. Buyers can be right on direction yet still lose to the vol crush.</p>
       </div>
     </div>
   </div>
