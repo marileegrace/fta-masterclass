@@ -109,7 +109,7 @@ table.chain tr:hover td{box-shadow:inset 0 0 0 9999px rgba(255,255,255,.06);}
 table.chain tr.sel td{box-shadow:inset 0 0 0 9999px rgba(201,168,76,.18);}
 .chain-side{font-family:'Questrial',sans-serif;font-size:11px;letter-spacing:2px;text-transform:uppercase;text-align:center;padding:6px;color:var(--faint);}
 /* strategy compare */
-.cmp-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:8px;}
+.cmp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:8px;}
 .cmp{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:rgba(255,255,255,.025);}
 .cmp h4{font-family:'Cormorant Garamond',serif;font-size:20px;color:#fff;margin-bottom:8px;font-style:italic;}
 .cmp .row{display:flex;justify-content:space-between;font-size:13.5px;padding:4px 0;border-bottom:1px dashed rgba(42,46,57,.7);}
@@ -380,8 +380,8 @@ table.chain tr.sel td{box-shadow:inset 0 0 0 9999px rgba(201,168,76,.18);}
         <p class="sm">The chain shows each contract's <span class="highlight">raw IV %</span> &mdash; but a number alone has no context. Is 35% high? For a sleepy utility, yes; for a biotech, no. <span class="gold">IV Rank</span> fixes that by comparing today's IV to this stock's own past year.</p>
         <p class="sm" style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:18px;color:#fff;margin:8px 0;">IV Rank = (today &minus; 52-wk low) &divide; (52-wk high &minus; 52-wk low) &times; 100</p>
         <ul class="bullet-list" style="margin:8px 0;">
-          <li class="sm"><span class="grn">Low rank</span> (options cheap) &rarr; lean toward <span class="highlight">buying</span> premium &mdash; long calls/puts, debit spreads.</li>
-          <li class="sm"><span class="rd">High rank</span> (options expensive) &rarr; lean toward <span class="highlight">selling</span> premium &mdash; covered calls, credit spreads.</li>
+          <li class="sm"><span class="grn">Low rank</span> (options cheap) &rarr; lean toward <span class="highlight">buying</span> premium &mdash; long calls/puts.</li>
+          <li class="sm"><span class="rd">High rank</span> (options expensive) &rarr; lean toward <span class="highlight">selling</span> premium &mdash; covered calls.</li>
         </ul>
         <p class="sm" style="color:#999;">A cousin metric, <span class="highlight">IV Percentile</span>, asks what % of the last year's days had IV <em>below</em> today's &mdash; it's less skewed by a single spike.</p>
       </div>
@@ -742,35 +742,6 @@ table.chain tr.sel td{box-shadow:inset 0 0 0 9999px rgba(201,168,76,.18);}
   </div>
 </div>
 
-<div class="section" data-phase="Phase 4 &middot; Payoffs &amp; Strategies" data-init="initSpread">
-  <div class="section-inner">
-    <div class="phase-label">Phase 4 &middot; Payoffs &amp; Strategies</div>
-    <h2 class="sm">Bull Call Spread &mdash; Buying Cheaper</h2>
-    <div class="accent-line"></div>
-    <div class="two-col wide-right">
-      <div class="text-col">
-        <p class="sm"><span class="grn">Buy</span> the $100 call for <span class="gold">$5</span> and <span class="rd">sell</span> the $110 call for <span class="gold">$2</span>. The $2 you collect cuts your cost from $5 to a <span class="gold">$3 net debit</span> ($300) &mdash; in exchange, you agree to cap your gains at $110.</p>
-        <div class="cmp no-advance" style="margin:12px 0;">
-          <div style="font-family:'Questrial',sans-serif;font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:6px;">P/L breakdown at your price</div>
-          <div class="row"><span>Long $100 call</span><span id="spLong">&mdash;</span></div>
-          <div class="row"><span>Short $110 call</span><span id="spShort">&mdash;</span></div>
-          <div class="row" style="border-bottom:none;border-top:1px solid var(--line);margin-top:4px;padding-top:8px;"><span style="color:#fff;font-weight:600;">Net P/L</span><span id="spNet" style="font-size:16px;font-weight:700;">&mdash;</span></div>
-        </div>
-        <div class="controls no-advance" style="margin-top:8px;"><div class="ctrl"><label>Price at expiry</label><input type="range" id="spreadSpot" min="90" max="120" step="0.5" value="115"><output id="spreadSpotV">$115</output></div></div>
-        <div class="hint">Drag past $110 &mdash; gains stop; the short call cancels each extra dollar</div>
-      </div>
-      <div>
-        <div class="panel-dark"><div class="chart-label">Long $100 call + short $110 call &mdash; P/L at expiration</div><canvas id="cvSpread" class="plot"></canvas></div>
-        <div class="panel-dark no-advance" style="margin-top:10px;padding:12px 15px;">
-          <div style="font-family:'Questrial',sans-serif;font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:6px;">Reading the risk</div>
-          <div style="font-size:12.5px;line-height:1.5;color:#ddd;"><b class="grn">Max profit +$700</b> = the $10 gap between strikes &minus; $3 paid, &times;100. Reached at/above $110, where both calls are ITM and the $10 spread is locked in. <span style="color:#aaa;">At $115: your $100 call is worth $15, the $110 you sold costs $5 &mdash; $10 net &minus; $3 = $7.</span></div>
-          <div style="font-size:12.5px;line-height:1.5;color:#ddd;margin-top:7px;"><b class="rd">Max loss &minus;$300</b> = just the net debit. At/below $100 both calls expire worthless and you lose only what you paid &mdash; defined risk. Breakeven <b>$103</b> (lower strike + $3).</div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
-
 <div class="section" data-phase="Phase 4 &middot; Payoffs &amp; Strategies" data-init="initCompare">
   <div class="section-inner">
     <div class="phase-label">Phase 4 &middot; Payoffs &amp; Strategies</div>
@@ -781,7 +752,6 @@ table.chain tr.sel td{box-shadow:inset 0 0 0 9999px rgba(201,168,76,.18);}
       <div class="cmp" style="opacity:0;transform:translateY(15px);transition:.4s;"><h4>Long Call</h4><span class="tag bull">Strongly bullish</span><div class="row" style="margin-top:8px;"><span>Risk</span><span>Capped at premium</span></div><div class="row"><span>Reward</span><span class="grn">Unlimited</span></div><div class="row"><span>Best when</span><span>Big move expected, soon</span></div></div>
       <div class="cmp" style="opacity:0;transform:translateY(15px);transition:.4s;"><h4>Long Put</h4><span class="tag bear">Bearish / hedging</span><div class="row" style="margin-top:8px;"><span>Risk</span><span>Capped at premium</span></div><div class="row"><span>Reward</span><span class="grn">Large (to $0)</span></div><div class="row"><span>Best when</span><span>Protecting or shorting</span></div></div>
       <div class="cmp" style="opacity:0;transform:translateY(15px);transition:.4s;"><h4>Covered Call</h4><span class="tag neut">Neutral / income</span><div class="row" style="margin-top:8px;"><span>Risk</span><span>Own the stock (cushioned)</span></div><div class="row"><span>Reward</span><span>Capped at strike + premium</span></div><div class="row"><span>Best when</span><span>Flat-to-up, want yield</span></div></div>
-      <div class="cmp" style="opacity:0;transform:translateY(15px);transition:.4s;"><h4>Bull Call Spread</h4><span class="tag bull">Moderately bullish</span><div class="row" style="margin-top:8px;"><span>Risk</span><span>Capped at net debit</span></div><div class="row"><span>Reward</span><span>Capped at spread width</span></div><div class="row"><span>Best when</span><span>Up, but not euphoric</span></div></div>
     </div>
   </div>
 </div>
@@ -847,7 +817,7 @@ table.chain tr.sel td{box-shadow:inset 0 0 0 9999px rgba(201,168,76,.18);}
         <div class="phase-label" style="color:var(--red);">The fine print</div>
         <ul class="bullet-list">
           <li class="sm"><span class="highlight">American vs. European</span> &mdash; US single-stock options are American (exercise anytime); index options like SPX are European (expiry only). Note: SPY &ne; SPX.</li>
-          <li class="sm"><span class="highlight">Assignment runs both ways</span> &mdash; if you <span class="rd">sell</span> options, the buyer can exercise early, so you can be assigned before expiry. Watch this around dividends on covered calls and spreads.</li>
+          <li class="sm"><span class="highlight">Assignment runs both ways</span> &mdash; if you <span class="rd">sell</span> options, the buyer can exercise early, so you can be assigned before expiry. Watch this around dividends on covered calls.</li>
           <li class="sm"><span class="highlight">Costs &amp; taxes</span> &mdash; selling crosses the bid/ask spread; exercising resets your cost basis and holding period. Both can matter.</li>
         </ul>
       </div>
@@ -883,7 +853,7 @@ table.chain tr.sel td{box-shadow:inset 0 0 0 9999px rgba(201,168,76,.18);}
         <ul class="bullet-list" style="margin-top:12px;">
           <li class="sm"><span class="grn">In-the-money</span> rows are shaded &mdash; calls below the stock, puts above it.</li>
           <li class="sm"><span class="gold">The at-the-money strike</span> is highlighted; that's where gamma, theta, and vega all peak.</li>
-          <li class="sm"><span class="highlight">Bid/ask</span> is the cost of entry &mdash; wider spreads mean less liquidity.</li>
+          <li class="sm"><span class="highlight">Bid/ask</span> is the cost of entry &mdash; wider bid/ask spreads mean less liquidity.</li>
         </ul>
       </div>
     </div>
@@ -897,10 +867,10 @@ table.chain tr.sel td{box-shadow:inset 0 0 0 9999px rgba(201,168,76,.18);}
     <div class="accent-line"></div>
     <p>The chain isn't a menu &mdash; it's a diagnostic. Before clicking buy, run the same checklist every time:</p>
     <ul class="bullet-list">
-      <li>Is the implied volatility <span class="rd">high or low</span> versus normal? High IV means you're paying up &mdash; consider spreads or selling instead of buying.</li>
+      <li>Is the implied volatility <span class="rd">high or low</span> versus normal? High IV means you're paying up &mdash; consider selling premium instead of buying.</li>
       <li>How much of the premium is <span style="color:var(--blue);font-weight:600;">time value</span>? That's the portion that decays. The deeper in-the-money, the less you're renting.</li>
       <li>Does the <span class="highlight">delta</span> match your conviction and timeframe? Higher delta = more stock-like, less leverage, more cost.</li>
-      <li>Is there enough <span class="gold">volume and open interest</span> to get a fair fill? Thin strikes punish you on the spread.</li>
+      <li>Is there enough <span class="gold">volume and open interest</span> to get a fair fill? Thin strikes punish you on the bid/ask spread.</li>
     </ul>
     <div class="takeaway"><div class="takeaway-label">Takeaway</div><p>The chain ties the whole masterclass together: moneyness, pricing, the Greeks, and your strategy all show up in a single row of numbers.</p></div>
   </div>
@@ -1167,9 +1137,9 @@ function initIVRank(sec){
     $('ivrCurLabel').textContent='Current IV '+cur+'%';
     var rk=$('ivrRank');rk.textContent=rank;
     var col,verd;
-    if(rank<30){col=C.green;verd='Historically <b class="grn">cheap</b> options &mdash; premium <b>buyers</b> favored (long calls/puts, debit spreads).';}
+    if(rank<30){col=C.green;verd='Historically <b class="grn">cheap</b> options &mdash; premium <b>buyers</b> favored (long calls/puts).';}
     else if(rank<=70){col=C.gold;verd='Around its <b class="gold">average</b> &mdash; no strong volatility edge either way.';}
-    else{col=C.red;verd='Historically <b class="rd">expensive</b> options &mdash; premium <b>sellers</b> favored (covered calls, credit spreads).';}
+    else{col=C.red;verd='Historically <b class="rd">expensive</b> options &mdash; premium <b>sellers</b> favored (covered calls).';}
     rk.style.color=col;
     $('ivrFormula').innerHTML='= ('+cur+' &minus; '+lo+') &divide; ('+hi+' &minus; '+lo+') &times; 100';
     $('ivrVerdict').innerHTML=verd;
@@ -1335,19 +1305,6 @@ function initCovered(sec){
     payoffPlot('cvCovered',fn,85,120,c,{breakevens:[98],strikes:[105]});
   }
   $('coveredSpot').addEventListener('input',draw);sec._redraw=draw;draw();
-}
-function initSpread(sec){
-  function fn(p){return (Math.max(p-100,0)-Math.max(p-110,0)-3)*100;}
-  function sgn(v){return (v>=0?'+$':'-$')+Math.abs(v).toFixed(0);}
-  function draw(){
-    var c=+$('spreadSpot').value;$('spreadSpotV').textContent='$'+c.toFixed(1);
-    var lng=(Math.max(c-100,0)-5)*100, sht=(2-Math.max(c-110,0))*100, net=lng+sht;
-    var el=$('spLong');el.textContent=sgn(lng);el.style.color=lng>=0?C.green:C.red;
-    var es=$('spShort');es.textContent=sgn(sht);es.style.color=sht>=0?C.green:C.red;
-    var en=$('spNet');en.textContent=sgn(net);en.style.color=net>=0?C.green:C.red;
-    payoffPlot('cvSpread',fn,90,120,c,{breakevens:[103],strikes:[100,110]});
-  }
-  $('spreadSpot').addEventListener('input',draw);sec._redraw=draw;draw();
 }
 
 /* ============================ EXERCISE / SELL / WAIT ============================ */
