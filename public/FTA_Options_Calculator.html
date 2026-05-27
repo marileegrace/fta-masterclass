@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FTA · Options Contract Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#FAFAF7;
+  --bg2:#f8f7f5;
+  --panel:#ffffff;
+  --line:rgba(0,0,0,0.10);
+  --line-soft:rgba(0,0,0,0.06);
+  --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --forest:#2F4A31;
+  --forest-dark:#1a2e1c;
+  --sand:#DBD2C6;
+  --mist:#D3DEE3;
+  --gold:#FCC55B;
+  --gold-deep:#d9a73a;
+  --text:#333;
+  --dim:#555;
+  --faint:#8B8B8B;
+  --green:#2e7d32;
+  --red:#d32f2f;
+  --blue:#3949ab;
+  --purple:#7b3aa6;
+  --teal:#00838f;
+  --sans:'Quicksand', system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:14px;line-height:1.55;min-height:100vh;padding:22px 24px 32px;font-weight:500;}
+.wrap{max-width:1320px;margin:0 auto;}
+header{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid var(--forest);padding-bottom:14px;margin-bottom:22px;flex-wrap:wrap;gap:10px;}
+header h1{font-family:var(--sans);font-weight:700;font-size:28px;color:var(--forest);letter-spacing:-.3px;}
+header .sub{font-family:var(--sans);font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--forest);font-weight:600;}
+.grid{display:grid;grid-template-columns:minmax(360px,440px) 1fr;gap:20px;}
+@media (max-width:980px){.grid{grid-template-columns:1fr;}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-bottom:14px;box-shadow:var(--shadow);}
+.panel h2{font-family:var(--sans);font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--forest);margin-bottom:12px;font-weight:700;}
+.row{display:grid;grid-template-columns:115px 1fr;gap:10px;align-items:center;margin-bottom:9px;}
+.row label{font-size:13px;color:var(--dim);font-weight:500;}
+input[type="text"], input[type="number"], input[type="date"], select{
+  background:#fff;border:1px solid var(--line);border-radius:8px;color:var(--text);
+  padding:8px 10px;font-family:var(--sans);font-size:14px;font-weight:500;width:100%;outline:none;
+}
+input:focus, select:focus{border-color:var(--forest);box-shadow:0 0 0 3px rgba(47,74,49,.13);}
+input[type="number"]{font-variant-numeric:tabular-nums;}
+input[type="range"]{-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:3px;background:var(--sand);outline:none;cursor:pointer;}
+input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--forest);border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.18);cursor:pointer;}
+input[type="range"]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--forest);border:2px solid #fff;cursor:pointer;}
+.slider-row{display:grid;grid-template-columns:115px 1fr 90px;gap:10px;align-items:center;margin-bottom:11px;}
+.slider-row .val{text-align:right;font-weight:700;color:var(--forest);font-variant-numeric:tabular-nums;font-size:14px;}
+.btn{background:#fff;border:1px solid var(--forest);color:var(--forest);padding:8px 14px;border-radius:8px;cursor:pointer;font-family:var(--sans);font-size:12.5px;font-weight:600;letter-spacing:.3px;transition:all .15s;}
+.btn:hover{background:var(--forest);color:#fff;}
+.btn.primary{background:var(--forest);color:#fff;border-color:var(--forest);}
+.btn.primary:hover{background:var(--forest-dark);}
+.toggle{display:inline-flex;background:#fff;border:1px solid var(--forest);border-radius:8px;overflow:hidden;}
+.toggle button{background:transparent;border:0;color:var(--forest);padding:7px 18px;cursor:pointer;font-family:var(--sans);font-size:13px;font-weight:600;}
+.toggle button.active{background:var(--forest);color:#fff;}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px;}
+.stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center;}
+.stat .lab{font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--faint);margin-bottom:5px;font-weight:600;}
+.stat .val{font-size:22px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums;line-height:1.15;}
+.stat .sub{font-size:11.5px;color:var(--faint);margin-top:3px;font-weight:500;}
+.stat .val.g{color:var(--forest);}
+.stat .val.gold{color:var(--gold-deep);}
+.valbar{height:38px;border-radius:9px;overflow:hidden;display:flex;border:1px solid var(--line);background:var(--bg2);margin-bottom:8px;}
+.valbar .seg{display:flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;white-space:nowrap;overflow:hidden;transition:width .2s ease;}
+.valbar .seg.intr{background:var(--forest);color:#fff;}
+.valbar .seg.extr{background:var(--gold);color:var(--forest-dark);}
+.greek-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;}
+.greek-table th, .greek-table td{padding:9px 10px;text-align:right;font-size:13px;border-bottom:1px solid var(--line-soft);}
+.greek-table th{text-align:right;font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--faint);font-weight:600;}
+.greek-table td:first-child, .greek-table th:first-child{text-align:left;color:var(--text);font-weight:700;}
+.greek-table tr:last-child td{border-bottom:none;}
+canvas{width:100%;display:block;}
+.chart-wrap{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px;}
+.chart-label{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--faint);text-align:center;margin-bottom:8px;font-weight:600;}
+.legend{display:flex;justify-content:center;gap:14px;font-size:11.5px;color:var(--dim);margin-top:10px;flex-wrap:wrap;font-weight:500;}
+.legend i{width:14px;height:3px;border-radius:2px;display:inline-block;margin-right:5px;vertical-align:middle;}
+.legend i.dot{width:9px;height:9px;border-radius:50%;}
+.action-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
+.save-row{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:10px;}
+.saved-list{display:flex;flex-direction:column;gap:6px;}
+.saved-item{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:var(--bg2);border:1px solid var(--line);border-radius:8px;transition:all .15s;}
+.saved-item:hover{border-color:var(--forest);background:#fff;}
+.saved-item .name{font-weight:700;color:var(--text);font-size:13px;cursor:pointer;flex:1;display:flex;flex-direction:column;}
+.saved-item .meta{font-size:11px;color:var(--faint);font-weight:500;margin-top:2px;}
+.saved-item .delx{background:none;border:0;color:var(--faint);cursor:pointer;padding:4px 10px;font-size:18px;line-height:1;border-radius:5px;}
+.saved-item .delx:hover{color:var(--red);background:rgba(211,47,47,.08);}
+.empty{font-size:12.5px;color:var(--faint);font-style:italic;padding:12px;text-align:center;}
+.pl-banner{background:linear-gradient(135deg,var(--forest) 0%, var(--forest-dark) 100%);border-radius:12px;padding:18px;text-align:center;color:#fff;box-shadow:var(--shadow);}
+.pl-banner .lab{font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,.75);font-weight:600;}
+.pl-banner .val{font-size:36px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.1;margin:6px 0 4px;color:#fff;}
+.pl-banner .val.gr{color:var(--gold);} .pl-banner .val.rd{color:#FF8B8B;} .pl-banner .val.neu{color:var(--mist);}
+.pl-banner .sub{font-size:12.5px;color:rgba(255,255,255,.82);font-weight:500;}
+.note{font-size:12px;color:var(--faint);line-height:1.55;margin-top:8px;font-weight:500;}
+.note b{color:var(--forest);font-weight:700;}
+.dte-readout{display:inline-block;background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:4px 10px;font-size:12px;color:var(--forest);font-weight:700;margin-left:8px;font-variant-numeric:tabular-nums;}
+details{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:0;margin-top:10px;}
+details > summary{padding:11px 14px;cursor:pointer;font-size:11.5px;color:var(--forest);letter-spacing:1.2px;text-transform:uppercase;list-style:none;font-weight:700;}
+details > summary::-webkit-details-marker{display:none;}
+details > summary::before{content:'▸  ';color:var(--faint);}
+details[open] > summary::before{content:'▾  ';}
+details .body{padding:0 14px 14px;font-size:12.5px;color:var(--text);line-height:1.65;}
+details .body ol{padding-left:18px;margin:6px 0;}
+details .body code{background:#fff;border:1px solid var(--line);border-radius:4px;padding:1px 7px;font-size:12px;color:var(--forest);font-weight:600;}
+footer{margin-top:30px;padding-top:18px;border-top:1px solid var(--line);text-align:center;color:var(--faint);font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:600;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>Options Contract Calculator</h1>
+    <div class="sub">Foundational Trading Academy · Bonus Tool</div>
+  </div>
+  <div style="text-align:right;font-size:11px;color:var(--faint);letter-spacing:1px;font-weight:500;">
+    Manual entry · Live what-if · Per share &amp; per contract
+  </div>
+</header>
+
+<div class="grid">
+  <!-- LEFT: INPUTS -->
+  <div>
+    <div class="panel">
+      <h2>Your Contract</h2>
+      <div class="row"><label>Ticker</label><input type="text" id="ticker" value="AAPL" placeholder="e.g. AAPL"></div>
+      <div class="row"><label>Type</label>
+        <div class="toggle" id="typeToggle">
+          <button data-type="call" class="active">Call</button>
+          <button data-type="put">Put</button>
+        </div>
+      </div>
+      <div class="row"><label>Strike ($)</label><input type="number" id="strike" value="100" step="0.5" min="0.01"></div>
+      <div class="row"><label>Expiration</label><div style="display:flex;align-items:center;"><input type="date" id="expiry"><span class="dte-readout" id="dteOut">— DTE</span></div></div>
+      <div class="row"><label>Entry premium</label><input type="number" id="entry" value="3.00" step="0.05" min="0"></div>
+      <div class="row"><label>Entry date</label><div style="display:flex;align-items:center;"><input type="date" id="entryDate"><span class="dte-readout" id="heldOut">0 days held</span></div></div>
+      <div class="row"><label># Contracts</label><input type="number" id="numContracts" value="1" step="1" min="1"></div>
+      <div class="note"><b>Per-share</b> premium. One contract = 100 shares. <b>Entry date</b> defaults to today &mdash; change it if you bought earlier so "days held" is accurate.</div>
+    </div>
+
+    <div class="panel">
+      <h2>Market Today</h2>
+      <div class="row"><label>Stock price ($)</label><input type="number" id="spotNow" value="100" step="0.01" min="0.01"></div>
+      <div class="row"><label>Current IV (%)</label><input type="number" id="ivNow" value="30" step="0.5" min="1" max="500"></div>
+      <div class="note">Just these two. Pull both from your broker right now &mdash; sliders below let you simulate any change.</div>
+    </div>
+
+    <div class="panel">
+      <h2>What-If Sliders</h2>
+      <div class="slider-row"><label>Stock price</label><input type="range" id="wifS" value="100"><output class="val" id="wifSv">$100.00</output></div>
+      <div class="slider-row"><label>Days remaining</label><input type="range" id="wifT" min="0" max="365" step="1" value="45"><output class="val" id="wifTv">45 d</output></div>
+      <div class="slider-row"><label>IV (%)</label><input type="range" id="wifIV" min="1" max="200" step="1" value="30"><output class="val" id="wifIVv">30%</output></div>
+      <div class="action-row">
+        <button class="btn" id="resetSliders">↺ Reset sliders to current</button>
+      </div>
+      <div class="note">Sliders default to today's values. Drag them to see what your contract would be worth if the stock moves, time passes, or IV changes.</div>
+    </div>
+
+    <div class="panel">
+      <h2>Saved Contracts</h2>
+      <div class="save-row">
+        <input type="text" id="saveName" placeholder="Name this position (e.g. AAPL 6/20 $200C)">
+        <button class="btn primary" id="saveBtn">Save</button>
+      </div>
+      <div id="savedList" class="saved-list"></div>
+      <div class="note">Saved locally in your browser only &mdash; nothing leaves your computer.</div>
+    </div>
+
+    <details>
+      <summary>Advanced (optional)</summary>
+      <div class="body">
+        <div class="row" style="margin-bottom:0;"><label>Risk-free rate (%)</label><input type="number" id="rate" value="4.5" step="0.25" min="0" max="20"></div>
+        <div class="note" style="margin-top:8px;">Defaulted to ~4.5% (roughly current short-term Treasury yield). Rate barely moves retail-length option prices &mdash; leave it unless you're trading LEAPs (year+ expirations).</div>
+      </div>
+    </details>
+
+    <details>
+      <summary>How to use this</summary>
+      <div class="body">
+        <ol>
+          <li>Open your broker's option chain for any ticker.</li>
+          <li>Pick the contract you own (or are watching), and copy these values into the <b>Your Contract</b> panel: type (call/put), strike, expiration date, and what you paid (entry premium).</li>
+          <li>Into <b>Market Today</b>: type the current stock price and the contract's current implied volatility (the IV column on the chain).</li>
+          <li>The page prices it instantly and shows your P/L vs entry.</li>
+          <li>Now drag the <b>What-If Sliders</b>: "what if the stock rallies $5, what if 20 days pass, what if IV crushes to 20%" &mdash; the premium, the Greeks, and your P/L update live.</li>
+          <li>Click <code>↺ Reset sliders to current</code> to snap back to today.</li>
+        </ol>
+      </div>
+    </details>
+  </div>
+
+  <!-- RIGHT: OUTPUTS -->
+  <div>
+    <div class="panel">
+      <h2>What-If P/L vs Your Entry</h2>
+      <div class="pl-banner">
+        <div class="lab">Total P/L on <span id="plContracts">1</span> contract(s)</div>
+        <div class="val neu" id="plTotal">$0</div>
+        <div class="sub" id="plPerShare">— per share · — per contract · —%</div>
+      </div>
+      <div class="note">What your position would be worth at the slider scenario, minus what you paid.</div>
+    </div>
+
+    <div class="panel">
+      <h2>Live Pricing (at your slider scenario)</h2>
+      <div class="stats">
+        <div class="stat"><div class="lab">Theoretical premium</div><div class="val g" id="theoPrem">—</div><div class="sub" id="theoPerContract">— per contract</div></div>
+        <div class="stat"><div class="lab">Intrinsic</div><div class="val g" id="intrV">—</div><div class="sub" id="intrContract">—</div></div>
+        <div class="stat"><div class="lab">Time value</div><div class="val gold" id="extrV">—</div><div class="sub" id="extrContract">—</div></div>
+      </div>
+      <div class="valbar"><div class="seg intr" id="barI" style="width:50%">Intrinsic</div><div class="seg extr" id="barE" style="width:50%">Time value</div></div>
+
+      <h2 style="margin-top:18px;">Greeks &mdash; Per Share, Per Contract, Total</h2>
+      <table class="greek-table">
+        <thead><tr><th>Greek</th><th>Per share</th><th>Per contract (×100)</th><th>Total (× <span id="ncDisp">1</span>)</th></tr></thead>
+        <tbody id="greekRows"></tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <h2>Value vs. Stock Price</h2>
+      <div class="chart-wrap">
+        <div class="chart-label" id="chartLab">Option value across the price range</div>
+        <canvas id="chart" height="280"></canvas>
+        <div class="legend">
+          <span><i style="background:#2F4A31"></i>Value now (at slider T &amp; IV)</span>
+          <span><i style="background:#8B8B8B"></i>At expiry (intrinsic only)</span>
+          <span><i class="dot" style="background:#333"></i>What-if stock</span>
+          <span><i class="dot" style="background:#FCC55B"></i>Strike</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>FTA · Trade the structure, not the lottery ticket.</footer>
+</div>
+
+<script>
+// ============ Black-Scholes ============
+function normCDF(x){var t=1/(1+0.2316419*Math.abs(x));var d=0.3989422804014327*Math.exp(-x*x/2);var p=d*t*(0.319381530+t*(-0.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));return x>0?1-p:p;}
+function normPDF(x){return 0.3989422804014327*Math.exp(-x*x/2);}
+function bs(S,K,T,sig,r){
+  if(T<=0||sig<=0)return {call:Math.max(S-K,0),put:Math.max(K-S,0),d1:0,d2:0};
+  var sq=Math.sqrt(T);var d1=(Math.log(S/K)+(r+sig*sig/2)*T)/(sig*sq);var d2=d1-sig*sq;
+  return {call:S*normCDF(d1)-K*Math.exp(-r*T)*normCDF(d2), put:K*Math.exp(-r*T)*normCDF(-d2)-S*normCDF(-d1), d1:d1, d2:d2};
+}
+function greeks(S,K,T,sig,r){
+  var o=bs(S,K,T,sig,r);
+  if(T<=0||sig<=0)return {deltaC:S>K?1:0,deltaP:S<K?-1:0,gamma:0,vega:0,thetaC:0,thetaP:0,call:o.call,put:o.put};
+  var sq=Math.sqrt(T),pdf=normPDF(o.d1),ert=Math.exp(-r*T);
+  return {
+    deltaC:normCDF(o.d1), deltaP:normCDF(o.d1)-1,
+    gamma:pdf/(S*sig*sq),
+    vega:S*pdf*sq/100,
+    thetaC:(-(S*pdf*sig)/(2*sq)-r*K*ert*normCDF(o.d2))/365,
+    thetaP:(-(S*pdf*sig)/(2*sq)+r*K*ert*normCDF(-o.d2))/365,
+    call:o.call, put:o.put
+  };
+}
+
+// ============ Color tokens for canvas ============
+var COLORS={
+  forest:'#2F4A31', gold:'#FCC55B', faint:'#8B8B8B', text:'#333', white:'#FFFFFF',
+  grid:'rgba(0,0,0,0.08)', gridLine:'rgba(0,0,0,0.06)', sand:'#DBD2C6'
+};
+
+// ============ Helpers ============
+function $(id){return document.getElementById(id);}
+function money(v,d){d=(d==null)?2:d;if(v==null||!isFinite(v))return '—';return (v<0?'-$':'$')+Math.abs(v).toFixed(d);}
+function moneySigned(v,d){d=(d==null)?2:d;if(v==null||!isFinite(v))return '—';return (v>=0?'+$':'-$')+Math.abs(v).toFixed(d);}
+function daysBetween(dateStr){
+  if(!dateStr)return null;
+  var exp=new Date(dateStr+'T16:00:00');
+  if(isNaN(exp))return null;
+  var ms=exp - new Date();
+  return Math.max(0, Math.ceil(ms/86400000));
+}
+function daysSince(dateStr){
+  if(!dateStr)return null;
+  var d=new Date(dateStr+'T16:00:00');
+  if(isNaN(d))return null;
+  var ms=new Date() - d;
+  return Math.max(0, Math.floor(ms/86400000));
+}
+function defaultExpiry(){var d=new Date();d.setDate(d.getDate()+45);return d.toISOString().slice(0,10);}
+function todayISO(){return new Date().toISOString().slice(0,10);}
+
+// ============ State ============
+var state={type:'call'};
+var STORAGE_KEY='fta_options_calc_v1';
+var SLIDERS_TOUCHED={S:false,T:false,IV:false};
+
+// ============ Slider sync ============
+function syncSliderRanges(){
+  var S=+$('spotNow').value||100;
+  var sMin=Math.max(0.01, S*0.5), sMax=S*1.5;
+  var sStep=(S<5?0.05:S<20?0.1:0.5);
+  $('wifS').min=sMin.toFixed(2); $('wifS').max=sMax.toFixed(2); $('wifS').step=sStep;
+  var dte=daysBetween($('expiry').value);
+  if(dte!=null){$('wifT').max=Math.max(1, dte);}
+}
+function snapSlidersToCurrent(){
+  syncSliderRanges();
+  $('wifS').value=$('spotNow').value;
+  var dte=daysBetween($('expiry').value);
+  if(dte!=null)$('wifT').value=dte;
+  $('wifIV').value=$('ivNow').value;
+  SLIDERS_TOUCHED={S:false,T:false,IV:false};
+  render();
+}
+$('resetSliders').addEventListener('click', snapSlidersToCurrent);
+
+// ============ Type toggle ============
+$('typeToggle').addEventListener('click',function(e){
+  var btn=e.target.closest('button[data-type]');if(!btn)return;
+  state.type=btn.getAttribute('data-type');
+  Array.prototype.forEach.call($('typeToggle').children,function(b){b.classList.toggle('active', b===btn);});
+  render();
+});
+
+// ============ Inputs ============
+['ticker','strike','entry','entryDate','numContracts','rate'].forEach(function(id){
+  $(id).addEventListener('input', render);
+});
+['spotNow','ivNow'].forEach(function(id){
+  $(id).addEventListener('input', function(){
+    syncSliderRanges();
+    if(!SLIDERS_TOUCHED.S && id==='spotNow') $('wifS').value=$('spotNow').value;
+    if(!SLIDERS_TOUCHED.IV && id==='ivNow')  $('wifIV').value=$('ivNow').value;
+    render();
+  });
+});
+$('expiry').addEventListener('input', function(){
+  syncSliderRanges();
+  if(!SLIDERS_TOUCHED.T){var dte=daysBetween($('expiry').value); if(dte!=null) $('wifT').value=dte;}
+  render();
+});
+$('wifS').addEventListener('input', function(){SLIDERS_TOUCHED.S=true;render();});
+$('wifT').addEventListener('input', function(){SLIDERS_TOUCHED.T=true;render();});
+$('wifIV').addEventListener('input', function(){SLIDERS_TOUCHED.IV=true;render();});
+
+// ============ Render ============
+function render(){
+  var K=+$('strike').value||0;
+  var entry=+$('entry').value||0;
+  var nc=Math.max(1, Math.round(+$('numContracts').value||1));
+  $('ncDisp').textContent=nc;
+  $('plContracts').textContent=nc;
+  var rateInput=$('rate');
+  var rateP=((rateInput && +rateInput.value) || 4.5)/100;
+
+  // DTE today + days held since entry
+  var dteNow=daysBetween($('expiry').value);
+  $('dteOut').textContent=(dteNow!=null?dteNow:'—')+' DTE';
+  var held=daysSince($('entryDate').value);
+  $('heldOut').textContent=(held!=null?held:'—')+' days held';
+
+  // What-if scenario values
+  var Swhat=+$('wifS').value;
+  if(!isFinite(Swhat)||Swhat<=0) Swhat=+$('spotNow').value||100;
+  var Twhat=+$('wifT').value;
+  if(!isFinite(Twhat)) Twhat=dteNow||0;
+  var IVwhat=+$('wifIV').value;
+  if(!isFinite(IVwhat)||IVwhat<=0) IVwhat=+$('ivNow').value||30;
+  var T=Math.max(0,Twhat)/365;
+  var sig=IVwhat/100;
+
+  $('wifSv').textContent='$'+Swhat.toFixed(2);
+  $('wifTv').textContent=Twhat+' d';
+  $('wifIVv').textContent=IVwhat.toFixed(0)+'%';
+
+  // Compute
+  var g=greeks(Swhat, K, T, sig, rateP);
+  var price=state.type==='call'?g.call:g.put;
+  var delta=state.type==='call'?g.deltaC:g.deltaP;
+  var theta=state.type==='call'?g.thetaC:g.thetaP;
+  var intr=state.type==='call'?Math.max(Swhat-K,0):Math.max(K-Swhat,0);
+  var extr=Math.max(0, price-intr);
+
+  // Pricing display
+  $('theoPrem').textContent=money(price);
+  $('theoPerContract').textContent=money(price*100,0)+' per contract';
+  $('intrV').textContent=money(intr);
+  $('intrContract').textContent=money(intr*100,0)+' per contract';
+  $('extrV').textContent=money(extr);
+  $('extrContract').textContent=money(extr*100,0)+' per contract';
+
+  // Stacked bar
+  var tot=intr+extr||1, iP=intr/tot*100, eP=extr/tot*100;
+  $('barI').style.width=iP+'%';
+  $('barE').style.width=eP+'%';
+  $('barI').textContent=iP>15?'Intrinsic':'';
+  $('barE').textContent=eP>15?'Time value':'';
+
+  // P/L vs entry
+  var plBanner=$('plTotal');
+  if(entry>0){
+    var pps=price-entry;
+    var plTotal=pps*100*nc;
+    var plPct=(pps/entry)*100;
+    plBanner.textContent=moneySigned(plTotal,0);
+    plBanner.className='val '+(plTotal>0.5?'gr':(plTotal<-0.5?'rd':'neu'));
+    $('plPerShare').textContent=moneySigned(pps)+' per share · '+moneySigned(pps*100,0)+' per contract · '+(plPct>=0?'+':'')+plPct.toFixed(1)+'%';
+  } else {
+    plBanner.textContent='—';
+    plBanner.className='val neu';
+    $('plPerShare').textContent='Enter your entry premium to see P/L';
+  }
+
+  // Greeks table
+  var rows=[
+    {name:'Δ Delta', per:delta.toFixed(3), pc:moneySigned(delta*100,2)+' / $1', tot:moneySigned(delta*100*nc,0)+' per $1 move', color:'var(--blue)'},
+    {name:'Γ Gamma', per:g.gamma.toFixed(4), pc:(g.gamma*100).toFixed(2)+' Δ / $1', tot:(g.gamma*100*nc).toFixed(2)+' Δ change / $1', color:'var(--purple)'},
+    {name:'Θ Theta', per:moneySigned(theta,3), pc:moneySigned(theta*100,2)+' / day', tot:moneySigned(theta*100*nc,0)+' / day', color:'var(--red)'},
+    {name:'ν Vega',  per:money(g.vega,3),   pc:money(g.vega*100,2)+' / IV pt', tot:money(g.vega*100*nc,0)+' / IV pt', color:'var(--teal)'}
+  ];
+  $('greekRows').innerHTML=rows.map(function(r){
+    return '<tr><td style="color:'+r.color+'">'+r.name+'</td><td>'+r.per+'</td><td>'+r.pc+'</td><td><b>'+r.tot+'</b></td></tr>';
+  }).join('');
+
+  // Chart
+  drawChart(Swhat, K, T, sig, rateP);
+}
+
+// ============ Chart ============
+function drawChart(Swhat, K, T, sig, r){
+  var cv=$('chart');
+  var dpr=window.devicePixelRatio||1;
+  var w=cv.clientWidth||600, h=280;
+  cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr);
+  cv.style.height=h+'px';
+  var ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
+  ctx.clearRect(0,0,w,h);
+
+  // Price range
+  var xmin=Math.max(0.01, Math.min(Swhat,K)*0.6);
+  var xmax=Math.max(Swhat,K)*1.4;
+  var xs=[], ynow=[], yexp=[];
+  var n=140;
+  for(var i=0;i<=n;i++){
+    var x=xmin+(xmax-xmin)*i/n;
+    xs.push(x);
+    var o=bs(x,K,T,sig,r);
+    ynow.push(state.type==='call'?o.call:o.put);
+    yexp.push(state.type==='call'?Math.max(x-K,0):Math.max(K-x,0));
+  }
+  var ymin=0;
+  var ymax=Math.max(Math.max.apply(null,ynow), Math.max.apply(null,yexp))*1.10 || 1;
+
+  var pad={l:54,r:18,t:18,b:34};
+  var x0=pad.l, x1=w-pad.r, y0=pad.t, y1=h-pad.b;
+  function X(v){return x0+(v-xmin)/(xmax-xmin)*(x1-x0);}
+  function Y(v){return y1-(v-ymin)/(ymax-ymin)*(y1-y0);}
+
+  // grid + axis ticks
+  ctx.font='11px Quicksand, '+getComputedStyle(document.body).fontFamily;
+  ctx.fillStyle=COLORS.faint;
+  ctx.strokeStyle=COLORS.grid; ctx.lineWidth=1;
+  var nx=5, ny=4;
+  ctx.textAlign='center'; ctx.textBaseline='top';
+  for(var i=0;i<=nx;i++){
+    var v=xmin+(xmax-xmin)*i/nx, px=X(v);
+    ctx.beginPath(); ctx.moveTo(px,y0); ctx.lineTo(px,y1); ctx.stroke();
+    ctx.fillText('$'+v.toFixed(v<10?2:0), px, y1+6);
+  }
+  ctx.textAlign='right'; ctx.textBaseline='middle';
+  for(var j=0;j<=ny;j++){
+    var v=ymin+(ymax-ymin)*j/ny, py=Y(v);
+    ctx.beginPath(); ctx.moveTo(x0,py); ctx.lineTo(x1,py); ctx.stroke();
+    ctx.fillText('$'+v.toFixed(v<10?2:0), x0-8, py);
+  }
+
+  ctx.save(); ctx.beginPath(); ctx.rect(x0,y0,x1-x0,y1-y0); ctx.clip();
+
+  // expiry intrinsic dashed gray
+  ctx.beginPath(); ctx.strokeStyle=COLORS.faint; ctx.lineWidth=1.6; ctx.setLineDash([5,4]);
+  for(var i=0;i<xs.length;i++){var px=X(xs[i]),py=Y(yexp[i]);if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);}
+  ctx.stroke(); ctx.setLineDash([]);
+  // value now solid forest green
+  ctx.beginPath(); ctx.strokeStyle=COLORS.forest; ctx.lineWidth=2.8;
+  for(var i=0;i<xs.length;i++){var px=X(xs[i]),py=Y(ynow[i]);if(i===0)ctx.moveTo(px,py);else ctx.lineTo(px,py);}
+  ctx.stroke();
+
+  // Strike vline (gold)
+  ctx.strokeStyle=COLORS.gold; ctx.lineWidth=1.6; ctx.setLineDash([3,4]); ctx.beginPath(); ctx.moveTo(X(K),y0); ctx.lineTo(X(K),y1); ctx.stroke(); ctx.setLineDash([]);
+  // What-if spot vline (dark)
+  ctx.strokeStyle=COLORS.text; ctx.lineWidth=1.3; ctx.setLineDash([3,3]); ctx.beginPath(); ctx.moveTo(X(Swhat),y0); ctx.lineTo(X(Swhat),y1); ctx.stroke(); ctx.setLineDash([]);
+  ctx.restore();
+
+  // marker dot at current value (forest with white edge)
+  var pxs=X(Swhat), pys=Y(state.type==='call'?bs(Swhat,K,T,sig,r).call:bs(Swhat,K,T,sig,r).put);
+  ctx.fillStyle=COLORS.forest; ctx.beginPath(); ctx.arc(pxs,pys,5.5,0,7); ctx.fill();
+  ctx.strokeStyle=COLORS.white; ctx.lineWidth=2; ctx.stroke();
+
+  // Labels for vlines (above chart, slightly inset)
+  ctx.font='bold 11px Quicksand, '+getComputedStyle(document.body).fontFamily;
+  ctx.textAlign='center'; ctx.textBaseline='top';
+  ctx.fillStyle=COLORS.gold; ctx.fillText('K $'+K, X(K), y0-12);
+  ctx.fillStyle=COLORS.text; ctx.fillText('YOU $'+Swhat.toFixed(0), X(Swhat), y0+2);
+}
+
+// ============ Save / Load ============
+function loadSaved(){try{return JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]');}catch(e){return [];}}
+function writeSaved(arr){try{localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));}catch(e){alert('Could not save (storage unavailable).');}}
+function snapshot(name){
+  return {
+    name:name,
+    ticker:$('ticker').value,
+    type:state.type,
+    strike:+$('strike').value,
+    expiry:$('expiry').value,
+    entry:+$('entry').value,
+    entryDate:$('entryDate').value,
+    numContracts:+$('numContracts').value,
+    spotNow:+$('spotNow').value,
+    ivNow:+$('ivNow').value,
+    rate:$('rate')?+$('rate').value:4.5,
+    savedAt:Date.now()
+  };
+}
+function applySnapshot(s){
+  $('ticker').value=s.ticker||'';
+  state.type=s.type==='put'?'put':'call';
+  Array.prototype.forEach.call($('typeToggle').children,function(b){b.classList.toggle('active', b.getAttribute('data-type')===state.type);});
+  $('strike').value=s.strike;
+  $('expiry').value=s.expiry||defaultExpiry();
+  $('entry').value=s.entry||0;
+  $('entryDate').value=s.entryDate||todayISO();
+  $('numContracts').value=s.numContracts||1;
+  $('spotNow').value=s.spotNow;
+  $('ivNow').value=s.ivNow;
+  if($('rate')) $('rate').value=(s.rate!=null?s.rate:4.5);
+  snapSlidersToCurrent();
+}
+function renderSavedList(){
+  var arr=loadSaved();
+  var box=$('savedList');
+  if(!arr.length){box.innerHTML='<div class="empty">No saved contracts yet.</div>';return;}
+  box.innerHTML=arr.map(function(s,i){
+    var t=new Date(s.savedAt||0);
+    var when=isNaN(t)?'':t.toLocaleDateString()+' '+t.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+    return '<div class="saved-item" data-i="'+i+'">'+
+      '<div class="name" data-load="'+i+'">'+escapeHTML(s.name||'(unnamed)')+
+        '<span class="meta">'+escapeHTML(s.ticker||'')+' · '+(s.type==='put'?'PUT':'CALL')+' · $'+(+s.strike||0)+' · exp '+(s.expiry||'')+(when?' · saved '+when:'')+'</span>'+
+      '</div>'+
+      '<button class="delx" data-del="'+i+'" title="Delete">×</button>'+
+    '</div>';
+  }).join('');
+}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+$('saveBtn').addEventListener('click', function(){
+  var name=$('saveName').value.trim();
+  if(!name){alert('Give this contract a name first.');return;}
+  var arr=loadSaved();
+  arr.unshift(snapshot(name));
+  writeSaved(arr);
+  $('saveName').value='';
+  renderSavedList();
+});
+$('savedList').addEventListener('click', function(e){
+  var loadI=e.target.closest('[data-load]');
+  var delI=e.target.closest('[data-del]');
+  var arr=loadSaved();
+  if(delI){
+    var i=+delI.getAttribute('data-del');
+    if(confirm('Delete "'+(arr[i]&&arr[i].name||'')+'"?')){
+      arr.splice(i,1); writeSaved(arr); renderSavedList();
+    }
+  } else if(loadI){
+    var i=+loadI.getAttribute('data-load');
+    if(arr[i]){applySnapshot(arr[i]);}
+  }
+});
+
+// ============ Init ============
+$('expiry').value=defaultExpiry();
+$('entryDate').value=todayISO();
+snapSlidersToCurrent();
+renderSavedList();
+window.addEventListener('resize', function(){clearTimeout(window._rt); window._rt=setTimeout(render,180);});
+</script>
+</body>
+</html>
