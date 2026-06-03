@@ -262,6 +262,100 @@
       font-weight: 600;
     }
 
+    /* EMAIL GATE */
+    .gate-overlay {
+      display: flex;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: linear-gradient(135deg, var(--green-dark) 0%, #0a1f0c 100%);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .gate-overlay.hidden { display: none; }
+
+    .gate-box {
+      background: var(--white);
+      border-radius: var(--radius);
+      padding: 48px 40px;
+      text-align: center;
+      max-width: 440px;
+      width: 100%;
+    }
+
+    .gate-logo {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto 20px;
+    }
+
+    .gate-box h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 30px;
+      color: var(--dark);
+      margin-bottom: 10px;
+      line-height: 1.2;
+    }
+
+    .gate-box p {
+      color: var(--dark-muted);
+      font-size: 14px;
+      margin-bottom: 28px;
+      line-height: 1.6;
+    }
+
+    .gate-input {
+      width: 100%;
+      padding: 14px 18px;
+      border: 1.5px solid var(--beige);
+      border-radius: 8px;
+      font-family: 'Quicksand', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--dark);
+      background: var(--beige-light);
+      margin-bottom: 12px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .gate-input:focus { border-color: var(--green-primary); }
+
+    .gate-btn {
+      width: 100%;
+      padding: 14px;
+      background: var(--green-primary);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-family: 'Questrial', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+      letter-spacing: 0.03em;
+    }
+
+    .gate-btn:hover { background: var(--green-dark); }
+    .gate-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .gate-note {
+      font-size: 11px;
+      color: #aaa;
+      margin-top: 14px;
+    }
+
+    .gate-error {
+      color: #c0392b;
+      font-size: 13px;
+      margin-top: 8px;
+      display: none;
+    }
+
     /* LOCKED STATE */
     .locked-overlay {
       display: none;
@@ -329,6 +423,19 @@
     <div class="header-badge">Masterclass Access</div>
   </div>
 
+  <!-- EMAIL GATE -->
+  <div class="gate-overlay" id="gateOverlay">
+    <div class="gate-box">
+      <img class="gate-logo" src="FTN%20CIRCLE%20LOGO%20GREEN%20copy.png" alt="FTA" />
+      <h2>You're one step away from your free masterclass</h2>
+      <p>Enter your email below and get instant access to the full FTA Framework video + PDF workbook. No payment. No catch.</p>
+      <input class="gate-input" type="email" id="gateEmail" placeholder="your@email.com" />
+      <div class="gate-error" id="gateError">Please enter a valid email address.</div>
+      <button class="gate-btn" id="gateBtn" onclick="submitGate()">Get Instant Free Access →</button>
+      <div class="gate-note">No spam, ever. Unsubscribe anytime.</div>
+    </div>
+  </div>
+
   <!-- LOCKED OVERLAY (shown if payment not verified) -->
   <div class="locked-overlay" id="lockedOverlay">
     <div class="locked-box">
@@ -389,18 +496,48 @@
   </div>
 
   <script>
-    // Masterclass is free — always grant access
-    (async function() {
-      try {
-        const res = await fetch('/verify-payment');
-        const data = await res.json();
-        if (!data.verified) {
-          document.getElementById('lockedOverlay').classList.add('show');
-        }
-      } catch (err) {
-        console.error('Verification check failed:', err);
+    const SHEET_URL = 'https://script.google.com/macros/s/AKfycbwur5yKlL6G-PzZDHuG4VvDm2NixG14dgriuBV1sTR853cwKrGWZAd_CvW0xyZl2Rev/exec';
+
+    // Check if already submitted this session
+    if (sessionStorage.getItem('fta_gate_passed')) {
+      document.getElementById('gateOverlay').classList.add('hidden');
+    }
+
+    async function submitGate() {
+      const emailInput = document.getElementById('gateEmail');
+      const btn = document.getElementById('gateBtn');
+      const error = document.getElementById('gateError');
+      const email = emailInput.value.trim();
+
+      // Validate
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        error.style.display = 'block';
+        return;
       }
-    })();
+      error.style.display = 'none';
+      btn.disabled = true;
+      btn.textContent = 'Unlocking...';
+
+      try {
+        await fetch(SHEET_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+      } catch (err) {
+        console.error('Sheet post failed:', err);
+      }
+
+      // Grant access regardless — don't block on network errors
+      sessionStorage.setItem('fta_gate_passed', '1');
+      document.getElementById('gateOverlay').classList.add('hidden');
+    }
+
+    // Allow Enter key to submit
+    document.getElementById('gateEmail').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') submitGate();
+    });
   </script>
 
 </body>
