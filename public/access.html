@@ -496,7 +496,7 @@
   </div>
 
   <script>
-    const SHEET_URL = 'https://script.google.com/macros/s/AKfycbwur5yKlL6G-PzZDHuG4VvDm2NixG14dgriuBV1sTR853cwKrGWZAd_CvW0xyZl2Rev/exec';
+    const SHEET_URL = 'https://script.google.com/macros/s/AKfycbz_94F2vIIWh_XOWUB-nChADO1xQhrJSAEFEXqpIhacJD66004_VoA8NC3U5z9XjMym/exec';
 
     // Check if already submitted this session
     if (sessionStorage.getItem('fta_gate_passed')) {
@@ -519,14 +519,11 @@
       btn.textContent = 'Unlocking...';
 
       try {
-        await fetch(SHEET_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email })
+        await fetch(`${SHEET_URL}?email=${encodeURIComponent(email)}`, {
+          mode: 'no-cors'
         });
       } catch (err) {
-        console.error('Sheet post failed:', err);
+        console.error('Sheet GET failed:', err);
       }
 
       // Grant access regardless — don't block on network errors
