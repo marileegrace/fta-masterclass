@@ -1102,7 +1102,7 @@
                 <li><a href="#whats-included">What's Inside</a></li>
                 <li><a href="#how-it-works">Curriculum</a></li>
                 <li><a href="#faq">FAQs</a></li>
-                <li><a href="#pricing" class="nav-cta">Get the Masterclass</a></li>
+                <li><a href="#pricing" class="nav-cta" onclick="event.preventDefault(); checkout()">Get Free Access</a></li>
             </ul>
         </div>
     </nav>
@@ -1113,15 +1113,15 @@
             <div class="hero-content">
                 <h1>Stop Staring at Charts. Start <em>Reading</em> Them.</h1>
                 <p>The FTA Masterclass walks you through the complete framework for reading markets — from understanding risk environments to building trade ideas. One video. One system. Total clarity.</p>
-                <button class="hero-cta" onclick="checkout()">Get Instant Access — $37 →</button>
+                <button class="hero-cta" onclick="checkout()">Get Free Access →</button>
             </div>
             <div class="hero-visual">
                 <div class="hero-logo-placeholder">
                     <img src="FTN%20CIRCLE%20LOGO%20WHITE.png" alt="Foundational Trading Academy">
                 </div>
                 <div class="hero-price-tag">
-                    <div class="price">$37</div>
-                    <div class="price-note">One-time payment • Lifetime access</div>
+                    <div class="price">Free</div>
+                    <div class="price-note">No payment needed • Instant access</div>
                 </div>
             </div>
         </div>
@@ -1257,8 +1257,8 @@
         <div class="mid-cta-container">
             <h2>Ready to Actually <em>Understand</em> What You're Looking At?</h2>
             <p>One masterclass. One complete framework. The clarity to read any chart with confidence.</p>
-            <button class="hero-cta" onclick="checkout()">Get Instant Access — $37</button>
-            <div class="price-note">One-time payment • Lifetime access • Instant delivery</div>
+            <button class="hero-cta" onclick="checkout()">Get Free Access →</button>
+            <div class="price-note">100% Free • No payment needed • Instant access</div>
         </div>
     </section>
 
@@ -1351,21 +1351,21 @@
     <!-- PRICING -->
     <section class="pricing-section" id="pricing">
         <div class="pricing-container">
-            <span class="section-chip">Simple Pricing</span>
+            <span class="section-chip">100% Free</span>
             <div class="pricing-card">
                 <div class="pricing-badge">Masterclass</div>
                 <div class="pricing-title">The Complete FTA Framework</div>
-                <div class="pricing-price"><span>$</span>37</div>
-                <div class="pricing-subtitle">One-time payment • Lifetime access</div>
+                <div class="pricing-price">Free</div>
+                <div class="pricing-subtitle">No payment needed • Instant access</div>
                 <div class="pricing-features">
                     <div class="pricing-feature"><span class="check">✓</span> Full video masterclass walkthrough</div>
                     <div class="pricing-feature"><span class="check">✓</span> Fillable PDF companion workbook</div>
                     <div class="pricing-feature"><span class="check">✓</span> 6 core trading skills covered</div>
                     <div class="pricing-feature"><span class="check">✓</span> Interactive chart examples</div>
-                    <div class="pricing-feature"><span class="check">✓</span> Instant access after purchase</div>
+                    <div class="pricing-feature"><span class="check">✓</span> Instant access — no payment needed</div>
                     <div class="pricing-feature"><span class="check">✓</span> Watch forever, at your own pace</div>
                 </div>
-                <button class="pricing-cta" onclick="checkout()">Get the Masterclass →</button>
+                <button class="pricing-cta" onclick="checkout()">Get Free Access →</button>
             </div>
         </div>
     </section>
@@ -1375,7 +1375,7 @@
         <div class="faq-container">
             <div class="faq-layout">
                 <div class="faq-heading">
-                    <h2>The Answers You Need <em>Before</em> You Buy</h2>
+                    <h2>The Answers You Need <em>Before</em> You Start</h2>
                 </div>
                 <div class="faq-items">
                     <div class="faq-item">
@@ -1397,15 +1397,15 @@
                         </div>
                     </div>
                     <div class="faq-item">
-                        <button class="faq-question">How do I access it after purchase? <span class="faq-arrow">▼</span></button>
+                        <button class="faq-question">How do I access it? <span class="faq-arrow">▼</span></button>
                         <div class="faq-answer">
-                            <div class="faq-answer-content">Immediately after payment, you'll be redirected to your access page with the video and workbook download. Bookmark it — it's yours forever.</div>
+                            <div class="faq-answer-content">Click "Get Free Access" — no payment needed. You'll go straight to the access page with the full video and workbook download. Bookmark it, it's yours to keep.</div>
                         </div>
                     </div>
                     <div class="faq-item">
-                        <button class="faq-question">Is there a refund policy? <span class="faq-arrow">▼</span></button>
+                        <button class="faq-question">Why is it free? <span class="faq-arrow">▼</span></button>
                         <div class="faq-answer">
-                            <div class="faq-answer-content">Due to the digital nature of the product, all sales are final. At $37, it's priced to be a no-brainer for anyone serious about learning to trade with a system.</div>
+                            <div class="faq-answer-content">Because the best way to show you what FTA is about is to just show you. No credit card, no catch. Watch the masterclass, use the workbook, and if you want to go deeper, the full FTA community is there when you're ready.</div>
                         </div>
                     </div>
                 </div>
@@ -1418,8 +1418,8 @@
         <div class="final-cta-container">
             <h2>Your Framework Starts Here. <em>Stop Guessing.</em></h2>
             <p>One masterclass. One complete system. The clarity to actually read what the market is showing you.</p>
-            <button class="final-cta-button" onclick="checkout()">Get Instant Access — $37 →</button>
-            <div class="price-note">One-time payment • Lifetime access • Instant delivery</div>
+            <button class="final-cta-button" onclick="checkout()">Get Free Access →</button>
+            <div class="price-note">100% Free • No payment needed • Instant access</div>
         </div>
     </section>
 
@@ -1472,11 +1472,10 @@
             });
         });
 
-        // Stripe Checkout
+        // Free access — skip Stripe, go straight to content
         async function checkout() {
-            const buttons = document.querySelectorAll('.hero-cta, .pricing-cta, .final-cta-button, .nav-cta');
-            buttons.forEach(b => b.classList.add('btn-loading'));
-
+            window.location.href = '/access.html?free=1';
+            return;
             try {
                 const response = await fetch('/create-checkout-session', { method: 'POST' });
                 const data = await response.json();

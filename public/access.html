@@ -389,25 +389,16 @@
   </div>
 
   <script>
-    // Verify payment on load
+    // Masterclass is free — always grant access
     (async function() {
-      const params = new URLSearchParams(window.location.search);
-      const sessionId = params.get('session_id');
-
-      if (!sessionId) {
-        document.getElementById('lockedOverlay').classList.add('show');
-        return;
-      }
-
       try {
-        const res = await fetch(`/verify-payment?session_id=${sessionId}`);
+        const res = await fetch('/verify-payment');
         const data = await res.json();
         if (!data.verified) {
           document.getElementById('lockedOverlay').classList.add('show');
         }
       } catch (err) {
-        // If verification fails, still show content (graceful degradation)
-        console.error('Payment verification failed:', err);
+        console.error('Verification check failed:', err);
       }
     })();
   </script>

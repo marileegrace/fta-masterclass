@@ -41,24 +41,9 @@ app.post('/create-checkout-session', async (req, res) => {
   }
 });
 
-// Verify payment (called from access page)
+// Verify payment (masterclass is now free — always grant access)
 app.get('/verify-payment', async (req, res) => {
-  const { session_id } = req.query;
-  if (!session_id) {
-    return res.status(400).json({ verified: false });
-  }
-
-  try {
-    const session = await stripe.checkout.sessions.retrieve(session_id);
-    if (session.payment_status === 'paid') {
-      res.json({ verified: true, email: session.customer_details?.email });
-    } else {
-      res.json({ verified: false });
-    }
-  } catch (error) {
-    console.error('Verification error:', error.message);
-    res.status(400).json({ verified: false });
-  }
+  res.json({ verified: true });
 });
 
 app.listen(PORT, () => {
