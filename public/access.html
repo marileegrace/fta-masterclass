@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<!DOCTYPEtml>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -495,46 +495,55 @@
   </div>
 
   <script>
-    const SHEET_URL = 'https://script.google.com/macros/s/AKfycbz_94F2vIIWh_XOWUB-nChADO1xQhrJSAEFEXqpIhacJD66004_VoA8NC3U5z9XjMym/exec';
+  const SHEET_URL = 'https://script.google.com/macros/s/AKfycbz_94F2vIIWh_XOWUB-nChADO1xQhrJSAEFEXqpIhacJD66004_VoA8NC3U5z9XjMym/exec';
+  const KIT_FORM_URL = 'https://app.kit.com/forms/10268372/subscriptions';
 
-    // Check if already submitted this session
-    if (sessionStorage.getItem('fta_gate_passed')) {
-      document.getElementById('gateOverlay').classList.add('hidden');
+  if (sessionStorage.getItem('fta_gate_passed')) {
+    document.getElementById('gateOverlay').classList.add('hidden');
+  }
+
+  async function submitGate() {
+    const emailInput = document.getElementById('gateEmail');
+    const btn        = document.getElementById('gateBtn');
+    const error      = document.getElementById('gateError');
+    const email      = emailInput.value.trim();
+
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      error.style.display = 'block';
+      return;
     }
+    error.style.display = 'none';
+    btn.disabled = true;
+    btn.textContent = 'Loading…';
 
-    async function submitGate() {
-      const emailInput = document.getElementById('gateEmail');
-      const btn = document.getElementById('gateBtn');
-      const error = document.getElementById('gateError');
-      const email = emailInput.value.trim();
+    const sheetPromise = fetch(SHEET_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: 'email=' + encodeURIComponent(email)
+    }).catch(() => {});
 
-      // Validate
-      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        error.style.display = 'block';
-        return;
-      }
-      error.style.display = 'none';
-      btn.disabled = true;
-      btn.textContent = 'Unlocking...';
+    const kitData = new FormData();
+    kitData.append('email_address', email);
 
-      try {
-        await fetch(`${SHEET_URL}?email=${encodeURIComponent(email)}`, {
-          mode: 'no-cors'
-        });
-      } catch (err) {
-        console.error('Sheet GET failed:', err);
-      }
+    const kitPromise = fetch(KIT_FORM_URL, {
+      method: 'POST',
+      body: kitData
+    }).catch(() => {});
 
-      // Grant access regardless — don't block on network errors
+    Promise.all([sheetPromise, kitPromise]).then(() => {
       sessionStorage.setItem('fta_gate_passed', '1');
       document.getElementById('gateOverlay').classList.add('hidden');
-    }
-
-    // Allow Enter key to submit
-    document.getElementById('gateEmail').addEventListener('keydown', function(e) {
-      if (e.key === 'Enter') submitGate();
+      emailInput.value = '';
+      btn.disabled = false;
+      btn.textContent = 'Get Instant Free Access \u2192';
     });
-  </script>
+  }
+
+  document.getElementById('gateEmail').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') submitGate();
+  });
+</script>
 
 </body>
 </html>
